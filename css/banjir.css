@@ -1,0 +1,132 @@
+/* ==========================================================
+   Tambahan gaya untuk WebGIS Kerentanan Banjir Jakarta Utara
+   (dasar tampilan: css/style.css dari TRACE WebGIS)
+========================================================== */
+
+/* Header */
+.logo > div{line-height:1.2}
+.header-btn{width:auto;padding:7px 12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);font-weight:500}
+.header-btn:hover{background:rgba(255,255,255,.18);transform:none}
+
+/* Sidebar form */
+.field-label{display:block;font-size:12px;color:#334155;margin:8px 0 4px}
+.field-label select,.field-label input[type=range]{width:100%;margin-top:4px}
+.sidebar select{font-family:Poppins,sans-serif;font-size:12px;padding:7px 8px;border-radius:8px;border:1px solid #dbe3ec;background:#f8fafc}
+.btn-row{display:flex;gap:8px;margin-top:10px}
+.btn-row button{padding:9px;font-size:12px}
+.btn-secondary{background:#e2e8f0;color:#0f172a}
+.btn-secondary:hover{background:#cbd5e1}
+.buf-out{margin-top:10px;font-size:12px;color:#334155}
+.buf-out ul{list-style:none;margin:6px 0 0;padding:0;max-height:180px;overflow:auto}
+.buf-out li{padding:3px 0;border-bottom:1px solid #f1f5f9}
+.source-list{padding-left:16px;font-size:12px;color:#334155}
+.source-list li{margin-bottom:5px}
+.stat-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f1f5f9;font-size:12px;color:#334155}
+.stat-row:last-child{border-bottom:0}
+.stat-row b{font-size:15px;color:#b91c1c}
+.stat-row i{width:18px;text-align:center;margin-right:6px}
+
+/* Kelas bahaya */
+.kelas-tinggi{background:#fee2e2;color:#b91c1c}
+.kelas-sedang{background:#ffedd5;color:#c2410c}
+.kelas-rendah{background:#fef9c3;color:#a16207}
+
+/* Map title (judul di atas peta) */
+.map-title{position:absolute;top:20px;left:50%;transform:translateX(-50%);z-index:998;background:rgba(15,23,42,.88);color:#fff;
+  padding:8px 16px;border-radius:12px;text-align:center;box-shadow:var(--shadow);pointer-events:none;max-width:46%}
+.map-title b{display:block;font-size:13px;font-weight:600}
+.map-title span{font-size:10.5px;color:#38bdf8}
+
+/* Layer list */
+#layerPanel{width:min(250px,46vw);max-height:46vh}
+.lyr-group{padding:4px 0 6px;border-bottom:1px dashed #e2e8f0}
+.lyr-group:last-child{border-bottom:0}
+.layer-panel .lyr-sub{padding-left:20px}
+.layer-panel .lyr-sub label{padding:2px 0}
+.lyr-count{color:#94a3b8;font-size:10.5px;margin-left:auto}
+.lyr-dot{width:12px;height:12px;border-radius:3px;flex-shrink:0;display:inline-block}
+.lyr-line{width:16px;height:0;border-top:3px solid;flex-shrink:0;display:inline-block}
+.lyr-pt{width:12px;height:12px;border-radius:50%;flex-shrink:0;display:inline-block;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+
+/* Legend icons */
+#legendContent .legend-group{display:block;margin:6px 0 2px;font-weight:600;color:#0f172a;font-size:11.5px}
+#legendContent .lg-item{display:flex;align-items:center;gap:8px;margin:3px 0}
+.lg-fill{width:16px;height:12px;border-radius:3px;border:1px solid rgba(0,0,0,.15)}
+.lg-line{width:18px;height:0;border-top:3px solid}
+.lg-pt{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+
+/* Point icons */
+.fac-icon{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;
+  border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.fac-icon.hit{box-shadow:0 0 0 3px #ef4444,0 2px 6px rgba(0,0,0,.35)}
+.marker-cluster-small div,.marker-cluster-medium div,.marker-cluster-large div{font-family:Poppins,sans-serif;font-weight:600}
+
+/* Popup */
+.leaflet-popup-content-wrapper{border-radius:14px}
+.leaflet-popup-content{margin:12px 14px;font-family:Poppins,sans-serif;min-width:220px}
+.pop h4{font-size:13px;color:#0f172a;margin:0 0 6px;display:flex;gap:6px;align-items:center}
+.pop table{width:100%;border-collapse:collapse;font-size:11.5px}
+.pop th{text-align:left;color:#64748b;font-weight:500;padding:3px 8px 3px 0;vertical-align:top;white-space:nowrap}
+.pop td{color:#0f172a;padding:3px 0;border-bottom:1px solid #f1f5f9}
+.badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:10.5px;font-weight:600}
+
+/* Labels */
+.lbl{background:transparent;border:0;box-shadow:none;font:600 10.5px Poppins,sans-serif;color:#0f172a;
+  text-shadow:-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff,1px 1px 0 #fff}
+.lbl:before{display:none}
+.lbl-kel{font-weight:500;color:#475569;font-size:10px}
+
+/* Measure */
+.measure-ctl a{display:flex!important;align-items:center;justify-content:center;font-size:14px;color:#0f172a}
+.measure-ctl a.on{background:#2563eb;color:#fff}
+.measure-box{background:#fff;padding:10px 12px;border-radius:12px;font-size:12px;box-shadow:var(--shadow);min-width:200px;font-family:Poppins,sans-serif}
+.measure-box .btn-row button{padding:6px;font-size:11px}
+.measure-tip{background:rgba(15,23,42,.9);color:#fff;border:0;font:500 11px Poppins,sans-serif}
+.measure-tip:before{display:none}
+
+/* Leaflet controls inherit TRACE button styles: reset them */
+.leaflet-control button,.leaflet-bar button{width:auto}
+.leaflet-control-locate a{display:flex!important;align-items:center;justify-content:center}
+
+/* Modal Tentang */
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:5000;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal[hidden]{display:none}
+.modal-box{background:#fff;border-radius:18px;max-width:600px;padding:24px 26px;position:relative;box-shadow:var(--shadow);max-height:85vh;overflow:auto}
+.modal-box h2{font-size:18px;color:#0f172a;margin-bottom:10px;padding-right:30px}
+.modal-box h4{margin:14px 0 6px;color:#0f172a}
+.modal-box p,.modal-box li{font-size:13px;line-height:1.65;color:#334155}
+.modal-box ul{padding-left:18px}
+.modal-close{position:absolute;top:12px;right:12px;width:32px;height:32px;padding:0;border-radius:50%;background:#eef2f7;color:#0f172a}
+.modal-close:hover{background:#e2e8f0;transform:none}
+
+@media (max-width:900px){
+  .map-title{display:none}
+  #layerPanel{width:100%}
+}
+
+#legend{max-height:calc(100% - 120px);overflow-y:auto}
+.map-title{top:20px}
+
+/* ---- dashboard risiko ---- */
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.kpi{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 9px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.kpi i{color:#2563eb;font-size:13px}
+.kpi b{font-size:16px;color:#0f172a;line-height:1.2;word-break:break-word}
+.kpi span{font-size:11px;color:#334155;font-weight:500;line-height:1.25}
+.kpi small{font-size:10px;color:#64748b;line-height:1.2}
+.sub-h{font-size:12px;font-weight:600;color:#0f172a;margin:10px 0 4px}
+.trend-svg{width:100%;height:auto;display:block;background:#f8fafc;border-radius:8px}
+#riskTop small{color:#64748b;font-size:10px}
+.st-badge{display:inline-block;color:#fff;font-size:10px;font-weight:600;padding:1px 7px;border-radius:999px;white-space:nowrap}
+.live-summary{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+#liveList a{color:#0f172a;text-decoration:none;font-weight:500}
+#liveList a:hover{text-decoration:underline}
+.live-icon{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px}
+
+/* judul peta sebagai pop-up yang bisa ditutup */
+.map-title{pointer-events:auto;padding-right:34px;animation:mtIn .4s ease}
+.map-title.hide{display:none}
+.map-title-close{position:absolute;top:6px;right:6px;width:22px!important;height:22px;padding:0;border:0;border-radius:50%;
+  background:rgba(255,255,255,.12);color:#fff;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.map-title-close:hover{background:rgba(255,255,255,.3)}
+@keyframes mtIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}

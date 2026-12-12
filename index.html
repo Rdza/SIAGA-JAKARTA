@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIAGA JAKARTA: WebGIS Kesiapan Evakuasi Banjir DKI Jakarta</title>
+<meta name="description" content="Peta zona bahaya banjir InaRISK BNPB di DKI Jakarta (5 kota administrasi daratan), dihubungkan dengan sungai, jalan utama, lokasi pengungsian banjir, puskesmas, dan rumah sakit untuk menilai kesiapan evakuasi.">
+
+<!-- Fonts & ikon (sama seperti TRACE) -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+<!-- Leaflet & plugin (disimpan lokal di folder lib/) -->
+<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="stylesheet" href="lib/MarkerCluster.css">
+<link rel="stylesheet" href="lib/MarkerCluster.Default.css">
+<link rel="stylesheet" href="lib/L.Control.Locate.min.css">
+
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/banjir.css?v=3">
+</head>
+<body>
+
+<!-- ================= Loading ================= -->
+<div id="loader">
+  <div class="loader-logo">
+    <h1>SIAGA JAKARTA</h1>
+    <p>WebGIS Kesiapan Evakuasi Banjir DKI Jakarta</p>
+  </div>
+</div>
+
+<!-- ================= Header ================= -->
+<header>
+  <div class="logo">
+    <i class="fa-solid fa-water"></i>
+    <div>
+      SIAGA JAKARTA
+      <span>WebGIS Kesiapan Evakuasi Banjir DKI Jakarta</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <button id="aboutBtn" class="header-btn" title="Tentang peta"><i class="fa-solid fa-circle-info"></i> Tentang</button>
+    <div id="clock">Memuat waktu...</div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ================= Sidebar (Dashboard) ================= -->
+  <aside class="sidebar" id="sidebar">
+
+    <h2><i class="fa-solid fa-chart-column"></i> Dashboard</h2>
+
+    <div class="card">
+      <h3>📄 Abstrak</h3>
+      <p id="abstractText">Peta ini menilai kesiapan evakuasi banjir di DKI Jakarta (lima kota administrasi daratan).
+      Zona bahaya banjir InaRISK (BNPB) ditumpangkan dengan sungai dan jalan utama (RBI BIG), lokasi
+      pengungsian, puskesmas, rumah sakit, pompa dan pintu air, data penduduk, serta riwayat banjir BPBD
+      (Jakarta Satu). Hasilnya menunjukkan berapa penduduk dan fasilitas evakuasi yang berada di zona
+      bahaya, kecamatan yang paling berisiko, dan status pintu air terkini.</p>
+    </div>
+
+    <div class="card">
+      <h3>🔎 Filter Wilayah &amp; Atribut</h3>
+      <p>Dashboard, peta, dan daftar ikut menyesuaikan pilihan kota/kecamatan.</p>
+      <label class="field-label">Kota
+        <select id="fKota"><option value="">Semua kota</option></select>
+      </label>
+      <label class="field-label">Kecamatan
+        <select id="fKec"><option value="">Semua kecamatan</option></select>
+      </label>
+      <label class="field-label">Kelas jalan
+        <select id="fJalan">
+          <option value="">Semua kelas</option>
+        </select>
+      </label>
+      <p class="card-source" id="filterInfo"></p>
+    </div>
+
+    <div class="card">
+      <h3>📊 Dashboard Risiko Banjir</h3>
+      <p class="card-source" id="riskScope"></p>
+      <div class="kpi-grid" id="riskKpi"></div>
+      <h4 class="sub-h">Tren laporan RT tergenang per bulan (BPBD)</h4>
+      <div id="riskTrend"></div>
+      <h4 class="sub-h">Kecamatan paling berisiko</h4>
+      <table class="mini-table" id="riskTop"></table>
+      <p class="card-source">Penduduk terpapar = jumlah penduduk kelurahan (Dukcapil, Des 2023) × porsi luas kelurahan di zona bahaya Tinggi (asumsi penduduk tersebar merata). Lap. RT = laporan RT tergenang BPBD 2021–2024.</p>
+    </div>
+
+    <div class="card">
+      <h3>🚨 Status Pintu Air (Live)</h3>
+      <div id="liveSummary" class="live-summary"></div>
+      <div id="liveList"></div>
+      <div class="btn-row"><button id="liveRefresh" class="btn-secondary"><i class="fa-solid fa-rotate"></i> Perbarui</button></div>
+      <p class="card-source" id="liveInfo"></p>
+    </div>
+
+    <div class="card">
+      <h3>🌊 Ringkasan Zona Bahaya</h3>
+      <table class="mini-table" id="hazardSummary">
+        <tr><th>Kelas</th><th>Luas (ha)</th><th>%</th></tr>
+      </table>
+      <table class="mini-table" id="hazardKota">
+        <tr><th>Kota</th><th>Tinggi (ha)</th><th>Sedang (ha)</th></tr>
+      </table>
+      <p class="card-source">Dihitung dari poligon hasil klasifikasi indeks bahaya banjir InaRISK BNPB.</p>
+    </div>
+
+    <div class="card">
+      <h3>🏥 Fasilitas Evakuasi di Zona Bahaya Tinggi</h3>
+      <div id="facilityStats"></div>
+      <p class="card-source">Jumlah titik yang berada di dalam poligon kelas Tinggi.</p>
+    </div>
+
+    <div class="card">
+      <h3>🧭 Analisis Buffer Sungai</h3>
+      <p>Pilih sungai dan geser jarak: peta langsung menggambar buffer dan menandai lokasi pengungsian, puskesmas, dan RS di dalamnya (lingkaran merah). "Semua sungai" mengikuti filter kota bila diisi.</p>
+      <label class="field-label">Sungai
+        <select id="bufRiver"><option value="__ALL__">Semua sungai/kali</option></select>
+      </label>
+      <label class="field-label">Jarak: <b><span id="bufVal">500</span> m</b>
+        <input id="bufDist" type="range" min="100" max="1000" step="50" value="500">
+      </label>
+      <div class="btn-row">
+        <button id="bufRun"><i class="fa-solid fa-play"></i> Jalankan</button>
+        <button id="bufClear" class="btn-secondary"><i class="fa-solid fa-eraser"></i> Hapus</button>
+      </div>
+      <div id="bufOut" class="buf-out"></div>
+    </div>
+
+
+    <div class="card">
+      <h3>📚 Sumber Data</h3>
+      <ul class="source-list">
+        <li><b>Bahaya banjir</b>: InaRISK, BNPB (indeks bahaya banjir, raster 100 m), diklasifikasi dan di-polygonize di QGIS.</li>
+        <li><b>Jalan</b> (arteri, kolektor, nasional, tol) dan <b>sungai</b>: Rupabumi Indonesia (RBI) 1:25.000 2022 untuk Jakarta Pusat, Utara, Barat, Selatan, dan Timur, Badan Informasi Geospasial (Ina-Geoportal).</li>
+        <li><b>Puskesmas</b> dan <b>rumah sakit</b>: Jakarta Satu (layer Fasilitas Kesehatan, disaring berdasarkan nama).</li>
+        <li><b>Kependudukan per kelurahan</b> (Des 2023, termasuk anak & lansia): Jakarta Satu, layanan <i>kependudukan/Kependudukan_Jakarta_Tingkat_Kelurahan</i> (Dukcapil DKI).</li>
+        <li><b>Riwayat banjir per RT</b> (Feb 2021 – Nov 2024): BPBD DKI via Jakarta Satu, <i>BPBD/Histori_Banjir_BPBD_Time_Aware</i>.</li>
+        <li><b>Pompa air</b> dan <b>pintu air</b>: Dinas SDA DKI via Jakarta Satu, <i>DSDA/Pompa__Pintu__Sistem_Polder_View</i>.</li>
+        <li><b>Status pintu air live</b>: BPBD DKI via Jakarta Satu, <i>BPBD/Data_Pintu_Air</i> (diambil langsung saat halaman dibuka).</li>
+        <li><b>Lokasi pengungsian banjir</b> (4 Januari 2020): Jakarta Smart City via Jakarta Satu.</li>
+        <li><b>Batas kota, kecamatan, kelurahan</b>: RBI 1:25.000 BIG 2022.</li>
+        <li>Cakupan: daratan DKI Jakarta (5 kota). Kabupaten Kepulauan Seribu tidak dimasukkan.</li>
+      </ul>
+      <p class="card-source">Diolah dengan QGIS 3.40 dan diekspor dengan qgis2web (Leaflet).</p>
+    </div>
+
+  </aside>
+
+  <button id="sidebarToggle" class="sidebar-toggle" title="Tampilkan/sembunyikan dashboard">
+    <i class="fa-solid fa-chevron-left"></i>
+  </button>
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+  <!-- ================= MAP ================= -->
+  <div class="map-container">
+
+    <div id="map"></div>
+
+    <div class="map-title" id="mapTitle">
+      <button class="map-title-close" id="mapTitleClose" title="Tutup"><i class="fa-solid fa-xmark"></i></button>
+      <b>SIAGA JAKARTA: Kesiapan Evakuasi Banjir DKI Jakarta</b>
+      <span>Sumber: InaRISK BNPB · RBI BIG · Jakarta Satu</span>
+    </div>
+
+    <!-- Search -->
+    <div class="search-box" id="searchBox">
+      <button class="search-toggle" id="searchToggleBtn" title="Cari"><i class="fa-solid fa-magnifying-glass"></i></button>
+      <input type="text" id="searchInput" placeholder="Cari pengungsian, puskesmas, RS, jalan, kelurahan..." autocomplete="off">
+      <button class="search-clear" id="searchClearBtn" title="Hapus" style="display:none;"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="search-results" id="searchResults"></div>
+
+    <!-- Panel kanan -->
+    <div class="right-panel-stack" id="rightPanelStack">
+
+      <div class="layer-panel" id="basemapPanel">
+        <div class="panel-header">
+          <h3><i class="fa-solid fa-layer-group"></i> Basemap</h3>
+          <button class="panel-toggle" title="Tampilkan/sembunyikan"><i class="fa-solid fa-chevron-up"></i></button>
+        </div>
+        <div class="panel-body">
+          <div class="basemap-swatches" id="basemapSwatches">
+            <button type="button" class="basemap-swatch active" data-basemap="osm" title="OpenStreetMap Standard">
+              <span class="swatch-thumb swatch-osm"><i class="fa-solid fa-map"></i></span>
+              <span class="swatch-label">OSM</span>
+              <span class="swatch-check"><i class="fa-solid fa-check"></i></span>
+            </button>
+            <button type="button" class="basemap-swatch" data-basemap="hot" title="OSM Humanitarian (HOT)">
+              <span class="swatch-thumb swatch-light"><i class="fa-solid fa-hands-holding-circle"></i></span>
+              <span class="swatch-label">HOT</span>
+              <span class="swatch-check"><i class="fa-solid fa-check"></i></span>
+            </button>
+            <button type="button" class="basemap-swatch" data-basemap="topo" title="OpenTopoMap">
+              <span class="swatch-thumb swatch-satellite"><i class="fa-solid fa-mountain"></i></span>
+              <span class="swatch-label">Topo</span>
+              <span class="swatch-check"><i class="fa-solid fa-check"></i></span>
+            </button>
+            <button type="button" class="basemap-swatch" data-basemap="cyclosm" title="CyclOSM">
+              <span class="swatch-thumb swatch-dark"><i class="fa-solid fa-bicycle"></i></span>
+              <span class="swatch-label">CyclOSM</span>
+              <span class="swatch-check"><i class="fa-solid fa-check"></i></span>
+            </button>
+            </div>
+        </div>
+      </div>
+
+      <div class="layer-panel" id="layerPanel">
+        <div class="panel-header">
+          <h3><i class="fa-solid fa-list-check"></i> Daftar Layer</h3>
+          <button class="panel-toggle" title="Tampilkan/sembunyikan"><i class="fa-solid fa-chevron-up"></i></button>
+        </div>
+        <div class="panel-body" id="layerList"></div>
+      </div>
+
+    </div>
+
+    <!-- Legenda -->
+    <div id="legend">
+      <div class="panel-header">
+        <h3><i class="fa-solid fa-palette"></i> Legenda</h3>
+        <button class="panel-toggle" title="Tampilkan/sembunyikan"><i class="fa-solid fa-chevron-up"></i></button>
+      </div>
+      <div id="legendContent" class="panel-body"></div>
+    </div>
+
+    <!-- Info objek terpilih -->
+    <div class="info-panel collapsed" id="infoPanel">
+      <div class="panel-header">
+        <h2>Objek Terpilih</h2>
+        <button class="panel-toggle" title="Tampilkan/sembunyikan"><i class="fa-solid fa-chevron-down"></i></button>
+      </div>
+      <div class="panel-body">
+        <table id="infoTable"><tr><td>Klik objek di peta</td><td>-</td></tr></table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Tentang -->
+<div id="aboutModal" class="modal" hidden>
+  <div class="modal-box">
+    <button class="modal-close" id="aboutClose" title="Tutup"><i class="fa-solid fa-xmark"></i></button>
+    <h2><i class="fa-solid fa-water"></i> SIAGA JAKARTA: WebGIS Kesiapan Evakuasi Banjir DKI Jakarta</h2>
+    <p id="aboutAbstract"></p>
+    <h4>Cara pakai</h4>
+    <ul>
+      <li>Klik objek untuk melihat atributnya (popup dan panel <i>Objek Terpilih</i>).</li>
+      <li>Ikon penggaris di kanan bawah untuk mengukur jarak dan luas.</li>
+      <li>Kartu <i>Dashboard Risiko</i> dan <i>Status Pintu Air</i> mengikuti filter kota/kecamatan; status pintu air diambil langsung dari BPBD.</li>
+      <li>Nyalakan layer <i>Penduduk terpapar</i> atau <i>Riwayat banjir</i> di Daftar Layer untuk peta per kelurahan.</li>
+      <li>Kartu <i>Analisis Buffer Sungai</i> menghitung fasilitas dalam radius tertentu dari sungai.</li>
+    </ul>
+  </div>
+</div>
+
+<script src="lib/leaflet.js"></script>
+<script src="lib/leaflet.markercluster.js"></script>
+<script src="lib/L.Control.Locate.min.js"></script>
+<script src="lib/turf.min.js"></script>
+
+<!-- Data hasil ekspor QGIS -->
+<script src="data/BahayaBanjir_InaRISK_1.js"></script>
+<script src="data/BatasKelurahan_2.js"></script>
+<script src="data/Jalan_3.js"></script>
+<script src="data/Sungai_4.js"></script>
+<script src="data/FasilitasKesehatan_6.js"></script>
+<script src="data/LokasiPengungsian_7.js"></script>
+<script src="data/PompaAir_8.js"></script>
+<script src="data/PintuAir_9.js"></script>
+<script src="data/StatusPintuAir_10.js"></script>
+<script src="data/TrenBanjir_BPBD.js"></script>
+
+<script src="js/app.js?v=5"></script>
+</body>
+</html>
